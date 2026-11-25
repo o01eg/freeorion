@@ -74,15 +74,16 @@ auto_translate_mode = 2
 layout_mode = 0
 offset_left = 5.0
 offset_top = 8.0
-offset_right = 13.0
-offset_bottom = 14.0
+offset_right = 116.0
+offset_bottom = 33.0
+text = "MAP_BTN_TURN_UPDATE"
 
 [node name="IconButtons" type="HBoxContainer" parent="ToolBar"]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -74.0
+offset_left = -407.0
 offset_top = 5.0
 offset_right = -5.0
 offset_bottom = 37.0
@@ -179,3 +180,13 @@ texture_disabled = ExtResource("5_lbyv2")
 
 [connection signal="pressed" from="ToolBar/BtnTurn" to="." method="_on_btn_turn_pressed"]
 [connection signal="pressed" from="ToolBar/IconButtons/BtnMenu" to="." method="_on_btn_menu_pressed"]
+[connection signal="pressed" from="ToolBar/IconButtons/BtnPedia" to="." method="_on_btn_pedia_pressed"]
+[connection signal="pressed" from="ToolBar/IconButtons/BtnGraphs" to="." method="_on_btn_graphs_pressed"]
+[connection signal="pressed" from="ToolBar/IconButtons/BtnGovernment" to="." method="_on_btn_government_pressed"]
+[connection signal="pressed" from="ToolBar/IconButtons/BtnDesign" to="." method="_on_btn_design_pressed"]
+[connection signal="pressed" from="ToolBar/IconButtons/BtnProduction" to="." method="_on_btn_production_pressed"]
+[connection signal="pressed" from="ToolBar/IconButtons/BtnResearch" to="." method="_on_btn_research_pressed"]
+[connection signal="pressed" from="ToolBar/IconButtons/BtnObjects" to="." method="_on_btn_objects_pressed"]
+[connection signal="pressed" from="ToolBar/IconButtons/BtnEmpires" to="." method="_on_btn_empires_pressed"]
+[connection signal="pressed" from="ToolBar/IconButtons/BtnSitRep" to="." method="_on_btn_sitrep_pressed"]
+[connection signal="pressed" from="ToolBar/IconButtons/BtnMessages" to="." method="_on_btn_messages_pressed"]

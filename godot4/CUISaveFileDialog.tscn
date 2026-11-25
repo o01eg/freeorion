@@ -1,0 +1,120 @@
+[gd_scene load_steps=8 format=3 uid="uid://gwttzi4yojx1a"]
+
+[ext_resource type="Script" uid="uid://ff9oydanwoj7i" path="res://CUISaveFileDialog.gd" id="1_savedlg"]
+[ext_resource type="Script" uid="uid://ccpmt78nfnf51" path="res://CUIWndPanelContainer.gd" id="2_wndframe"]
+[ext_resource type="StyleBox" uid="uid://b4jh7tjgkkiip" path="res://assets/resources/EditNormal.tres" id="3_editnormal"]
+[ext_resource type="StyleBox" uid="uid://cosc8rw8j2h0n" path="res://assets/resources/EditFocus.tres" id="4_editfocus"]
+[ext_resource type="StyleBox" uid="uid://dax41f3qka5ho" path="res://assets/resources/EditDisabled.tres" id="5_editdisabled"]
+[ext_resource type="StyleBox" uid="uid://cbxlistnormal" path="res://assets/resources/ListNormal.tres" id="6_listnormal"]
+[ext_resource type="PackedScene" uid="uid://bx4bc46ask5n6" path="res://CUIButton.tscn" id="7_cuibtn"]
+
+[node name="CUISaveFileDialog" type="Control"]
+auto_translate_mode = 2
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+visible = false
+script = ExtResource("1_savedlg")
+
+[node name="Panel" type="PanelContainer" parent="."]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -300.0
+offset_top = -200.0
+offset_right = 300.0
+offset_bottom = 200.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("2_wndframe")
+
+[node name="Content" type="Control" parent="Panel"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Panel/Content"]
+auto_translate_mode = 2
+layout_mode = 0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = 306.0
+offset_bottom = 26.0
+text = "GAME_MENU_SAVE_FILES"
+
+[node name="DirectoryLabel" type="Label" parent="Panel/Content"]
+auto_translate_mode = 2
+layout_mode = 0
+offset_left = 10.0
+offset_top = 35.0
+offset_right = 48.0
+offset_bottom = 55.0
+text = "SAVE_DIRECTORY"
+
+[node name="Directory" type="LineEdit" parent="Panel/Content"]
+layout_mode = 0
+offset_left = 48.0
+offset_top = 30.0
+offset_right = 588.0
+offset_bottom = 58.0
+theme_override_styles/normal = ExtResource("3_editnormal")
+theme_override_styles/focus = ExtResource("4_editfocus")
+theme_override_styles/disabled = ExtResource("5_editdisabled")
+
+[node name="FileList" type="Tree" parent="Panel/Content"]
+auto_translate_mode = 2
+layout_mode = 0
+offset_left = 9.0
+offset_top = 61.0
+offset_right = 581.0
+offset_bottom = 322.0
+theme_override_styles/panel = ExtResource("6_listnormal")
+
+[node name="FileLabel" type="Label" parent="Panel/Content"]
+auto_translate_mode = 2
+layout_mode = 0
+offset_left = 14.0
+offset_top = 335.0
+offset_right = 54.0
+offset_bottom = 355.0
+text = "SAVE_FILENAME"
+
+[node name="Delete" parent="Panel/Content" instance=ExtResource("7_cuibtn")]
+auto_translate_mode = 2
+layout_mode = 0
+offset_left = 514.0
+offset_top = 325.0
+offset_right = 590.0
+offset_bottom = 358.0
+text = "DELETE"
+
+[node name="Name" type="LineEdit" parent="Panel/Content"]
+layout_mode = 0
+offset_left = 9.0
+offset_top = 361.0
+offset_right = 451.0
+offset_bottom = 391.0
+theme_override_styles/normal = ExtResource("3_editnormal")
+theme_override_styles/focus = ExtResource("4_editfocus")
+theme_override_styles/disabled = ExtResource("5_editdisabled")
+
+[node name="OK" parent="Panel/Content" instance=ExtResource("7_cuibtn")]
+auto_translate_mode = 2
+layout_mode = 0
+offset_left = 453.0
+offset_top = 361.0
+offset_right = 511.0
+offset_bottom = 390.0
+text = "OK"
+
+[node name="Cancel" parent="Panel/Content" instance=ExtResource("7_cuibtn")]
+auto_translate_mode = 2
+layout_mode = 0
+offset_left = 514.0
+offset_top = 361.0
+offset_right = 590.0
+offset_bottom = 390.0
+text = "CANCEL"

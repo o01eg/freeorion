@@ -1,3 +1,9 @@
+freeorion (0.5.1.9999.fo0032+git20261201.46e0b99ppa1~noble) noble; urgency=medium
+
+  * Weekly test build 2026-12-01.46e0b99.
+
+ -- FreeOrion Bot <freeorionorg@gmail.com>  Tue, 01 Dec 2026 21:47:17 +0400
+
 freeorion (0.5.1.9999.fo0032+git20261122.2e7fa1dppa1~noble) noble; urgency=medium
 
   * Weekly test build 2026-11-22.2e7fa1d.

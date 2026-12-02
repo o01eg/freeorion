@@ -49,6 +49,20 @@ namespace {
             f.flush();
         }
     }
+
+    // Same as DumpEntitiesList, but for containers that hold the entities themselves,
+    // such as the std::vector<Policy> that parse::policies returns.
+    template <typename T>
+    void DumpEntityNamesList(const T& t) {
+        const char* filename = std::getenv("FO_DUMP_LIST_FILE");
+        if (filename != nullptr) {
+            std::set<std::string> names;
+            std::transform(t.begin(), t.end(), std::inserter(names, names.end()), [](const auto& entity) { return entity.Name(); });
+            std::ofstream f(filename);
+            std::copy(names.begin(), names.end(), std::ostream_iterator<std::string>(f, "\n"));
+            f.flush();
+        }
+    }
 }
 
 /**
@@ -388,6 +402,11 @@ BOOST_AUTO_TEST_CASE(parse_ship_hulls_full) {
     }
 }
 
+/**
+ * Checks count of policies in real scripts
+ * FO_CHECKSUM_POLICY_NAME determines policy name to be check for FO_CHECKSUM_POLICY_VALUE checksum
+ */
+
 BOOST_AUTO_TEST_CASE(parse_policies_full) {
     PythonParser parser(m_python);
 
@@ -400,6 +419,23 @@ BOOST_AUTO_TEST_CASE(parse_policies_full) {
 
     const auto policies = *std::move(policies_opt);
     BOOST_REQUIRE_EQUAL(52, policies.size());
+
+    DumpEntityNamesList(policies);
+    if (const char *policy_name = std::getenv("FO_CHECKSUM_POLICY_NAME")) {
+        const auto policy_it = std::find_if(policies.begin(), policies.end(), [policy_name](const Policy& policy) { return policy.Name() == policy_name; });
+        BOOST_REQUIRE_MESSAGE(policies.end() != policy_it, "Missing " << policy_name);
+        BOOST_REQUIRE_EQUAL(policy_name, policy_it->Name());
+
+        BOOST_TEST_MESSAGE("Dump " << policy_name << ":");
+        DumpEntity(*policy_it);
+
+        if (const char *policy_checksum_str = std::getenv("FO_CHECKSUM_POLICY_VALUE")) {
+            uint32_t policy_checksum = boost::lexical_cast<uint32_t>(policy_checksum_str);
+            uint32_t value{0};
+            CheckSums::CheckSumCombine(value, *policy_it);
+            BOOST_REQUIRE_EQUAL(policy_checksum, value);
+        }
+    }
 }
 
 BOOST_AUTO_TEST_SUITE_END()

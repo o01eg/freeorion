@@ -41,11 +41,17 @@ from macros.priorities import (
     TARGET_LAST_BEFORE_OVERRIDE_PRIORITY,
 )
 
+INFINITE_FUEL = EffectsGroup(scope=IsSource, accountinglabel="INFINITE_FUEL_LABEL", effects=SetFuel(value=Value + 1))
+
 SCAVANGE_FUEL_UNOWNED = EffectsGroup(
     scope=IsSource, activation=Stationary & Unowned & Random(probability=0.6), effects=SetFuel(value=Value + 1)
 )
 
 REGULAR_HULL_DETECTION = EffectsGroup(scope=IsSource, effects=SetDetection(value=Value + 25))
+
+MODERATE_VISION = EffectsGroup(
+    scope=IsSource, accountinglabel="MODERATE_VISION_LABEL", effects=SetDetection(value=Value + 30)
+)
 
 GOOD_VISION = EffectsGroup(scope=IsSource, accountinglabel="GOOD_VISION_LABEL", effects=SetDetection(value=Value + 50))
 

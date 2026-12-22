@@ -16,7 +16,8 @@ jobs:
           - noble    # 24.04
           - questing # 25.10
           - resolute # 26.04
-
+          - stonking # 26.10
+          - tenacious # 27.04
     steps:
       - name: Checkout sources
         uses: actions/checkout@v4

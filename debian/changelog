@@ -1,3 +1,9 @@
+freeorion (0.5.1.3rc1ppa1~focal) focal; urgency=medium
+
+  * Release Candidate v0.5.1.3 RC1.
+
+ -- FreeOrion Bot <freeorionorg@gmail.com>  Wed, 23 Dec 2026 00:49:43 +0400
+
 freeorion (0.5.1.2rc2ppa2~focal) focal; urgency=medium
 
   * Release Candidate v0.5.1.2 RC2.

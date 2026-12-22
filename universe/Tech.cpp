@@ -6,6 +6,7 @@
 #include "ObjectMap.h"
 #include "UniverseObject.h"
 #include "UnlockableItem.h"
+#include "ScriptingContext.h"
 #include "ValueRef.h"
 #include "../Empire/EmpireManager.h"
 #include "../Empire/Empire.h"
@@ -106,6 +107,8 @@ Tech::TechInfo::TechInfo(std::string& name_, std::string& description_,
 {}
 
 Tech::TechInfo::~TechInfo() = default;
+
+Tech::~Tech() = default;
 
 ///////////////////////////////////////////////////////////
 // Tech                                                  //

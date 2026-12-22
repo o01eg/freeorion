@@ -17,9 +17,11 @@
 #include <boost/thread/shared_mutex.hpp>
 #include "ConstantsFwd.h"
 #include "EnumsFwd.h"
+#include "FleetPlan.h"
 #include "ObjectMap.h"
 #include "UnlockableItem.h"
 #include "UniverseObject.h"
+#include "ValueRef.h"
 #include "../util/Export.h"
 #include "../util/Pending.h"
 
@@ -31,8 +33,6 @@ class ShipDesign;
 class System;
 class Pathfinder;
 class IDAllocator;
-class FleetPlan;
-class MonsterFleetPlan;
 struct ScriptingContext;
 
 
@@ -51,12 +51,6 @@ namespace Effect {
     using SourcesEffectsTargetsAndCause = std::pair<SourcedEffectsGroup, TargetsAndCause>;
     using SourcesEffectsTargetsAndCausesVec = std::vector<SourcesEffectsTargetsAndCause>;
 }
-
-namespace ValueRef {
-    template <typename T>
-    struct ValueRef;
-}
-
 
 /** The Universe class contains the majority of FreeOrion gamestate: All the
   * UniverseObjects in a game, and (of less importance) all ShipDesigns in a

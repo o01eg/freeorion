@@ -5,37 +5,82 @@ on:
 
 jobs:
   ubuntu:
-    name: ${{ matrix.os }} with ${{ matrix.compiler }}
+    name: "${{ matrix.os }} with ${{ matrix.compiler }} (parsers: ${{ matrix.build-parsers }}, asan: ${{ matrix.asan }})"
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-22.04]
+        os: [ubuntu-26.04, ubuntu-24.04]
         compiler: [gcc, clang]
         client-godot: ["ON"]
-        build-type: [Release]
+        build-parsers: ["ON"]
+        asan: [false]
         include:
-          - os: ubuntu-24.04
-            compiler: gcc-asan
+          - os: ubuntu-26.04
+            compiler: gcc
             client-godot: "ON"
-            build-type: RelWithDebInfo
+            build-parsers: "ON"
+            asan: true
+          - os: ubuntu-26.04
+            compiler: clang
+            client-godot: "3"
+            build-parsers: "ON"
+            asan: true
+          - os: ubuntu-24.04
+            compiler: gcc
+            client-godot: "ON"
+            build-parsers: "OFF"
+            asan: false
     env:
       CACHE_NAME: linux
+      BUILD_TYPE: ${{ matrix.asan && 'RelWithDebInfo' || 'Release' }}
     steps:
+      - name: Set compiler environment variables
+        run: |
+          MATRIX_KEY="${{ matrix.os }}:${{ matrix.compiler }}"
+          case "$MATRIX_KEY" in
+            "ubuntu-24.04:gcc")
+              echo "CC=gcc-14" >> $GITHUB_ENV
+              echo "CXX=g++-14" >> $GITHUB_ENV
+              ;;
+            "ubuntu-26.04:gcc")
+              echo "CC=gcc-15" >> $GITHUB_ENV
+              echo "CXX=g++-15" >> $GITHUB_ENV
+              ;;
+            "ubuntu-24.04:clang")
+              echo "CC=clang-18" >> $GITHUB_ENV
+              echo "CXX=clang++-18" >> $GITHUB_ENV
+              ;;
+            "ubuntu-26.04:clang")
+              echo "CC=clang-22" >> $GITHUB_ENV
+              echo "CXX=clang++-22" >> $GITHUB_ENV
+              ;;
+            *)
+              echo "::error::Unsupported combination of OS and compiler: $MATRIX_KEY"
+              exit 1
+              ;;
+          esac
+
+          EXTRA_CFLAGS=""
+          EXTRA_LDFLAGS=""
+          if [ "${{ matrix.asan }}" = "true" ]; then
+            EXTRA_CFLAGS="${EXTRA_CFLAGS:+$EXTRA_CFLAGS }-fsanitize=address -g"
+            EXTRA_LDFLAGS="-fsanitize=address"
+            if [ "${{ matrix.compiler }}" = "clang" ]; then
+              EXTRA_LDFLAGS="${EXTRA_LDFLAGS:+$EXTRA_LDFLAGS }-shared-libasan"
+            fi
+          fi
+          [ -n "$EXTRA_CFLAGS" ] && echo "CFLAGS=$EXTRA_CFLAGS" >> $GITHUB_ENV
+          [ -n "$EXTRA_CFLAGS" ] && echo "CXXFLAGS=$EXTRA_CFLAGS" >> $GITHUB_ENV
+          [ -n "$EXTRA_LDFLAGS" ] && echo "LDFLAGS=$EXTRA_LDFLAGS" >> $GITHUB_ENV
+          exit 0
       - name: Checkout sources
-        uses: actions/checkout@v4
-      - uses: actions/cache@v4
-        id: build-ubuntu-install-cache-id
+        uses: actions/checkout@v7
+      - uses: airvzxf/cache-anything-new-action@v2
         with:
-          path: ${{ runner.temp }}/cache-build-linux-install
-          key: build-${{ matrix.os }}-install-cache-key-v1.0
-      - uses: airvzxf/cache-anything-new-action@v1.0.1
-        with:
-          script: '${{ matrix.os }}-install-build.sh'
-          is_cached: ${{ steps.build-ubuntu-install-cache-id.outputs.cache-hit }}
-          cache: ${{ runner.temp }}/cache-build-linux-install
-          snapshot: '/'
-          exclude: '/boot /data /dev /mnt /proc /run /sys'
+          key: build-${{ matrix.os }}-install-cache-${{ hashFiles(format('.github/workflows/{0}-install-build.sh', matrix.os)) }}
+          run: bash .github/workflows/${{ matrix.os }}-install-build.sh
+          exclude: /boot /data
       - name: Prepare ccache timestamp
         id: build-ubuntu-ccache-timestamp
         shell: cmake -P {0}
@@ -43,12 +88,17 @@ jobs:
           string(TIMESTAMP current_date "%Y-%m-%d-%H;%M;%S" UTC)
           file(APPEND "$ENV{GITHUB_OUTPUT}" "timestamp=${current_date}")
       - name: Cache files with ccache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}/ccache
-          key: build-${{ matrix.os }}-${{ matrix.compiler }}-ccache-${{ steps.build-ubuntu-ccache-timestamp.outputs.timestamp }}
+          key: build-${{ matrix.os }}-${{ matrix.compiler }}-${{ matrix.asan }}-ccache-${{ steps.build-ubuntu-ccache-timestamp.outputs.timestamp }}
           restore-keys: |
-            build-${{ matrix.os }}-${{ matrix.compiler }}-ccache-
+            build-${{ matrix.os }}-${{ matrix.compiler }}-${{ matrix.asan }}-ccache-
+      - name: Configure ccache
+        env:
+          CCACHE_DIR: ${{ runner.temp }}/ccache
+        run: |
+          ccache --set-config=sloppiness=file_macro,time_macros
       - name: Show ccache statistics before build
         env:
           CCACHE_DIR: ${{ runner.temp }}/ccache
@@ -56,35 +106,12 @@ jobs:
           ccache --show-stats || true
       - name: Build directory
         run: mkdir build
-      - name: Configure for gcc
-        if: ${{ matrix.compiler == 'gcc' }}
+      - name: Configure
         env:
           CCACHE_DIR: ${{ runner.temp }}/ccache
         run: |
           cd build
-          cmake -DBUILD_TESTING=ON -DBUILD_CLIENT_GG=ON -DBUILD_CLIENT_GODOT=${{ matrix.client-godot }} -DCMAKE_BUILD_TYPE=${{ matrix.build-type }} ..
-      - name: Configure for clang
-        if: ${{ matrix.compiler == 'clang' }}
-        env:
-          CCACHE_DIR: ${{ runner.temp }}/ccache
-          CXXFLAGS: '-I/usr/include/SDL2 -I/usr/include/x86_64-linux-gnu/SDL2/ -I/usr/include/x86_64-linux-gnu/'
-          CFLAGS: '-I/usr/include/SDL2 -I/usr/include/x86_64-linux-gnu/SDL2/ -I/usr/include/x86_64-linux-gnu/'
-          CC: clang-15
-          CXX: clang++-15
-        run: |
-          cd build
-          cmake -DBUILD_TESTING=ON -DBUILD_CLIENT_GG=ON -DBUILD_CLIENT_GODOT=${{ matrix.client-godot }} -DCMAKE_BUILD_TYPE=${{ matrix.build-type }} ..
-      # try to catch possible issues with memory access
-      - name: Configure for gcc with address sanitizer
-        if: ${{ matrix.compiler == 'gcc-asan' }}
-        env:
-          CCACHE_DIR: ${{ runner.temp }}/ccache
-          CXXFLAGS: '-fsanitize=address -g'
-          CFLAGS: '-fsanitize=address -g'
-          LDFLAGS: '-fsanitize=address'
-        run: |
-          cd build
-          cmake -DBUILD_TESTING=ON -DBUILD_CLIENT_GG=ON -DBUILD_CLIENT_GODOT=${{ matrix.client-godot }} -DCMAKE_BUILD_TYPE=${{ matrix.build-type }} ..
+          cmake -DBUILD_TESTING=ON -DBUILD_CLIENT_GG=ON -DBUILD_CLIENT_GODOT=${{ matrix.client-godot }} -DCMAKE_BUILD_TYPE=$BUILD_TYPE -DBUILD_PARSERS=${{ matrix.build-parsers }} ..
       - name: Build
         env:
           CCACHE_DIR: ${{ runner.temp }}/ccache
@@ -100,15 +127,24 @@ jobs:
       - name: Run C++ unit tests
         env:
           FO_TEST_HOSTLESS_GAMES: 1
-          ASAN_OPTIONS: ${{ matrix.compiler == 'gcc-asan' && 'detect_leaks=0:abort_on_error=1' || ''}}
+          ASAN_OPTIONS: ${{ matrix.asan && 'detect_leaks=0:abort_on_error=1' || ''}}
         run: |
+          if [ "${{ matrix.asan }}" = "true" ] && [ "${{ matrix.compiler }}" = "clang" ]; then
+            export LD_PRELOAD=$($CC -print-file-name=libclang_rt.asan-x86_64.so)
+          fi
           cd build
-          cmake --build . --config ${{ matrix.build-type }} --target unittest
+          cmake --build . --config $BUILD_TYPE --target unittest
       - name: Run Godot unit tests
-        if: matrix.client-godot == 'ON'
+        if: matrix.client-godot == 'ON' && matrix.build-parsers == 'ON'
         env:
-          ASAN_OPTIONS: ${{ matrix.compiler == 'gcc-asan' && 'detect_leaks=0:abort_on_error=1' || ''}}
-          LD_PRELOAD: ${{ matrix.compiler == 'gcc-asan' && '/usr/lib/gcc/x86_64-linux-gnu/13/libasan.so' || '' }}
+          ASAN_OPTIONS: ${{ matrix.asan && 'detect_leaks=0:abort_on_error=1' || ''}}
         run: |
+          if [ "${{ matrix.asan }}" = "true" ]; then
+            if [ "${{ matrix.compiler }}" = "clang" ]; then
+              export LD_PRELOAD=$($CC -print-file-name=libclang_rt.asan-x86_64.so)
+            else
+              export LD_PRELOAD=$($CC -print-file-name=libasan.so)
+            fi
+          fi
           cp `which godot3-server` build/
           ./build/godot3-server --disable-render-loop --verbose -s --path godot addons/gut/gut_cmdln.gd -gdir=res://test/ -ginclude_subdirs -gexit

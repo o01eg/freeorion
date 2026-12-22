@@ -35,6 +35,7 @@
 #include "../universe/System.h"
 #include "../universe/Tech.h"
 #include "../universe/UnlockableItem.h"
+#include "../universe/ScriptingContext.h"
 #include "../universe/ValueRef.h"
 #include "../util/Directories.h"
 #include "../util/GameRules.h"
@@ -332,6 +333,8 @@ std::string ServerApp::GetVisibleObjectName(const UniverseObject& object)
 { return object.Name(); }
 
 void ServerApp::Run() {
+    if (IsHostless())
+        m_fsm->process_event(Hostless());
     DebugLogger() << "FreeOrion server waiting for network events";
     try {
         while (1) {

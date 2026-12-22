@@ -3,12 +3,12 @@ on:
   workflow_call:
 jobs:
   lint:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v4
         with:
-          python-version: '3.9'
+          python-version: '3.10'
       - name: Install development dependencies
         run: pip install -r default/python/requirements-dev.txt
       - name: Lint all python code with Ruff
@@ -17,11 +17,10 @@ jobs:
         run: |
           black . --check --no-color --diff -q
   tests:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     strategy:
       matrix:
         python-version:
-          - '3.9'
           - '3.10'
           - '3.11'
           - '3.12'

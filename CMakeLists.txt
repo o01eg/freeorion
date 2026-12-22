@@ -103,7 +103,7 @@ else()
 endif()
 
 if(APPLE)
-    set(FreeOrionSDK_VERSION 17)
+    set(FreeOrionSDK_VERSION 19)
     set(FreeOrionSDK_FILE "FreeOrionSDK_${FreeOrionSDK_VERSION}_Clang-MacOSX-10.15-${CMAKE_OSX_ARCHITECTURES}.tar.bz2")
     if(NOT EXISTS "${CMAKE_BINARY_DIR}/${FreeOrionSDK_FILE}")
     file(DOWNLOAD
@@ -224,6 +224,9 @@ set_property(DIRECTORY APPEND
         # Suppress "Boost.Config is older than your compiler version" warning
         $<$<PLATFORM_ID:Windows>:BOOST_CONFIG_SUPPRESS_OUTDATED_MESSAGE>
 
+        # Fix crash on std::mutex::lock
+        $<$<PLATFORM_ID:Windows>:_DISABLE_CONSTEXPR_MUTEX_CONSTRUCTOR>
+
         # Define platform specific macros
         $<$<PLATFORM_ID:Windows>:FREEORION_WIN32>
         $<$<PLATFORM_ID:Darwin>:FREEORION_MACOSX>
@@ -289,7 +292,9 @@ find_package(Boost ${MINIMUM_BOOST_VERSION}
 if(APPLE)
 find_package(Boost ${MINIMUM_BOOST_VERSION}
     COMPONENTS
-        system
+        container
+        graph
+        random
     REQUIRED)
 endif()
 
@@ -350,7 +355,7 @@ set_property(DIRECTORY APPEND
         # It also tries to link by default to the boost in-source zlib librar,
         # which we don't want.
         # http://www.boost.org/doc/libs/1_59_0/boost/iostreams/detail/config/zlib.hpp
-        $<$<PLATFORM_ID:Windows>:BOOST_ZLIB_BINARY=zlib.lib>
+        $<$<PLATFORM_ID:Windows>:BOOST_ZLIB_BINARY=z.lib>
 
         # We don't need localized output of Boost date_time and not setting
         # the define causes the inclusion of code, which contains std::tolower.
@@ -829,9 +834,13 @@ if(APPLE AND BUILD_CLIENT_GG)
         COMMAND
            ${CMAKE_COMMAND} -E copy_if_different "${Boost_CHRONO_LIBRARY}" "$<TARGET_FILE_DIR:freeorion>/../SharedSupport"
         COMMAND
+           ${CMAKE_COMMAND} -E copy_if_different "${Boost_CONTAINER_LIBRARY}" "$<TARGET_FILE_DIR:freeorion>/../SharedSupport"
+        COMMAND
            ${CMAKE_COMMAND} -E copy_if_different "${Boost_DATE_TIME_LIBRARY}" "$<TARGET_FILE_DIR:freeorion>/../SharedSupport"
         COMMAND
            ${CMAKE_COMMAND} -E copy_if_different "${Boost_FILESYSTEM_LIBRARY}" "$<TARGET_FILE_DIR:freeorion>/../SharedSupport"
+        COMMAND
+           ${CMAKE_COMMAND} -E copy_if_different "${Boost_GRAPH_LIBRARY}" "$<TARGET_FILE_DIR:freeorion>/../SharedSupport"
         COMMAND
            ${CMAKE_COMMAND} -E copy_if_different "${Boost_IOSTREAMS_LIBRARY}" "$<TARGET_FILE_DIR:freeorion>/../SharedSupport"
         COMMAND
@@ -841,13 +850,11 @@ if(APPLE AND BUILD_CLIENT_GG)
         COMMAND
            ${CMAKE_COMMAND} -E copy_if_different "${Boost_LOG_SETUP_LIBRARY}" "$<TARGET_FILE_DIR:freeorion>/../SharedSupport"
         COMMAND
-           ${CMAKE_COMMAND} -E copy_if_different "${Boost_REGEX_LIBRARY}" "$<TARGET_FILE_DIR:freeorion>/../SharedSupport"
-        COMMAND
            ${CMAKE_COMMAND} -E copy_if_different "${Boost_PYTHON${Boost_PYTHON_SUFFIX}_LIBRARY}" "$<TARGET_FILE_DIR:freeorion>/../SharedSupport"
         COMMAND
-           ${CMAKE_COMMAND} -E copy_if_different "${Boost_SERIALIZATION_LIBRARY}" "$<TARGET_FILE_DIR:freeorion>/../SharedSupport"
+           ${CMAKE_COMMAND} -E copy_if_different "${Boost_RANDOM_LIBRARY}" "$<TARGET_FILE_DIR:freeorion>/../SharedSupport"
         COMMAND
-           ${CMAKE_COMMAND} -E copy_if_different "${Boost_SYSTEM_LIBRARY}" "$<TARGET_FILE_DIR:freeorion>/../SharedSupport"
+           ${CMAKE_COMMAND} -E copy_if_different "${Boost_SERIALIZATION_LIBRARY}" "$<TARGET_FILE_DIR:freeorion>/../SharedSupport"
         COMMAND
            ${CMAKE_COMMAND} -E copy_if_different "${Boost_THREAD_LIBRARY}" "$<TARGET_FILE_DIR:freeorion>/../SharedSupport"
         COMMAND
@@ -1172,7 +1179,7 @@ else()
     set(CPACK_SYSTEM_NAME MacOSX)
 endif()
 if(WIN32)
-    set(PACKAGE_FILE_SYSTEM_NAME Win32)
+    set(PACKAGE_FILE_SYSTEM_NAME ${CMAKE_GENERATOR_PLATFORM})
 elseif(APPLE)
     set(PACKAGE_FILE_SYSTEM_NAME ${CPACK_SYSTEM_NAME}_${CMAKE_OSX_DEPLOYMENT_TARGET}_${CMAKE_OSX_ARCHITECTURES})
 else()

@@ -9,5 +9,9 @@ RUN apk add --no-cache cmake \
     sdl2-dev \
     freetype-dev \
     openal-soft-dev \
-    glew-dev
+    glew-dev \
+    libogg-dev \
+    libvorbis-dev \
+    ccache
+RUN apk add --no-cache -X http://dl-cdn.alpinelinux.org/alpine/edge/testing godot
 

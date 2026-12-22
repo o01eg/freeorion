@@ -66,7 +66,10 @@ endif()
 
 set(MINIMUM_BOOST_VERSION 1.69.0)
 
-find_package(Boost ${MINIMUM_BOOST_VERSION} COMPONENTS filesystem regex REQUIRED)
+find_package(Boost ${MINIMUM_BOOST_VERSION} COMPONENTS filesystem REQUIRED)
+if ("${Boost_MAJOR_VERSION}.${Boost_MINOR_VERSION}" VERSION_LESS "1.75")
+    find_package(Boost ${MINIMUM_BOOST_VERSION} COMPONENTS regex REQUIRED)
+endif()
 
 find_package(OpenGL REQUIRED)
 find_package(GLEW REQUIRED)
@@ -139,7 +142,7 @@ target_link_libraries(GiGi
         $<IF:$<BOOL:${OPENGL_opengl_LIBRARY}>,${OPENGL_opengl_LIBRARY},${OPENGL_gl_LIBRARY}>
     PRIVATE
         Boost::filesystem
-        Boost::regex
+        $<$<VERSION_LESS:${Boost_MAJOR_VERSION}.${Boost_MINOR_VERSION},1.75>:Boost::regex>
         ${FREETYPE_LIBRARIES}
 )
 

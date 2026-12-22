@@ -80,10 +80,11 @@ bool PythonCommon::Initialize() {
         // initializes Python interpreter, allowing Python functions to be called from C++
         Py_Initialize();
         DebugLogger() << "Python initialized";
-        DebugLogger() << "Python program: " << GetLoggableString(Py_GetProgramFullPath());
+        auto sys = py::import("sys");
+        DebugLogger() << "Python program: " << py::extract<std::string>(sys.attr("executable"))();
         DebugLogger() << "Python version: " << Py_GetVersion();
-        DebugLogger() << "Python prefix: " << GetLoggableString(Py_GetPrefix());
-        DebugLogger() << "Python module search path: " << GetLoggableString(Py_GetPath());
+        DebugLogger() << "Python prefix: " << py::extract<std::string>(sys.attr("base_prefix"))();
+        DebugLogger() << "Python module search path: " << py::extract<std::string>(py::str(sys.attr("path")))();
     }
     catch (...) {
         ErrorLogger() << "Unable to initialize Python interpreter";

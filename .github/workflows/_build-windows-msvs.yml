@@ -17,7 +17,7 @@ jobs:
         id: download-sdk
         uses: suisei-cn/actions-download-file@v1.4.0
         with:
-          url: https://github.com/freeorion/freeorion-sdk/releases/download/v17/FreeOrionSDK_17_MSVC-v143-x64.zip
+          url: https://github.com/freeorion/freeorion-sdk/releases/download/v19/FreeOrionSDK_19_MSVC-v143-x64.zip
           target: ../
       - name: Add msbuild to PATH
         uses: microsoft/setup-msbuild@v2
@@ -26,7 +26,7 @@ jobs:
       - name: Prepare
         run: |
           Remove-Item -LiteralPath "C:/hostedtoolcache/windows/Python/" -Force -Recurse # Ensure that system Python is not used
-          unzip -q ../${{ steps.download-sdk.outputs.filename }} -d ..
+          Expand-Archive -Path "../${{ steps.download-sdk.outputs.filename }}" -DestinationPath ".." -Force
           cp ../bin/* ./
       - name: Build
         run: |
@@ -49,20 +49,20 @@ jobs:
         id: download-vcredist
         uses: suisei-cn/actions-download-file@v1.4.0
         with:
-          url: https://github.com/freeorion/freeorion/files/9733497/vcredist_x86.exe.zip
+          url: https://github.com/user-attachments/files/26613323/vc_redist.x64.exe.zip
           target: ../
       - name: Prepare vcredist
         run: |
-          unzip -q ../${{ steps.download-vcredist.outputs.filename }} -d ..
+          Expand-Archive -Path "../${{ steps.download-vcredist.outputs.filename }}" -DestinationPath ".." -Force
       - name: Generate installer
         run: |
           makensis packaging/windows_installer.nsi
-          mv ../FreeOrion_*_Win32_Setup.exe .
+          mv ../FreeOrion_*_x64_Setup.exe .
       - name: Upload binaries artifacts
         uses: actions/upload-artifact@v4
         with:
           name: weekly-artifacts-sf-windows-msvs-${{ github.run_number }}
-          path: FreeOrion_*_Win32_Setup.exe
+          path: FreeOrion_*_x64_Setup.exe
           if-no-files-found: error
           retention-days: 1
   windows-2025:
@@ -75,7 +75,7 @@ jobs:
         id: download-sdk
         uses: suisei-cn/actions-download-file@v1.4.0
         with:
-          url: https://github.com/freeorion/freeorion-sdk/releases/download/v17/FreeOrionSDK_17_MSVC-v143-x64.zip
+          url: https://github.com/freeorion/freeorion-sdk/releases/download/v19/FreeOrionSDK_19_MSVC-v143-x64.zip
           target: ../
       - name: Add msbuild to PATH
         uses: microsoft/setup-msbuild@v2
@@ -84,7 +84,7 @@ jobs:
       - name: Prepare
         run: |
           Remove-Item -LiteralPath "C:/hostedtoolcache/windows/Python/" -Force -Recurse # Ensure that system Python is not used
-          unzip -q ../${{ steps.download-sdk.outputs.filename }} -d ..
+          Expand-Archive -Path "../${{ steps.download-sdk.outputs.filename }}" -DestinationPath ".." -Force
           cp ../bin/* ./
       - name: Build
         run: |
@@ -107,12 +107,12 @@ jobs:
         id: download-vcredist
         uses: suisei-cn/actions-download-file@v1.4.0
         with:
-          url: https://github.com/freeorion/freeorion/files/9733497/vcredist_x86.exe.zip
+          url: https://github.com/user-attachments/files/26613323/vc_redist.x64.exe.zip
           target: ../
       - name: Prepare vcredist
         run: |
-          unzip -q ../${{ steps.download-vcredist.outputs.filename }} -d ..
+          Expand-Archive -Path "../${{ steps.download-vcredist.outputs.filename }}" -DestinationPath ".." -Force
       - name: Generate installer
         run: |
           & "$env:USERPROFILE\scoop\apps\nsis\current\makensis.exe" packaging/windows_installer.nsi
-          mv ../FreeOrion_*_Win32_Setup.exe .
+          mv ../FreeOrion_*_x64_Setup.exe .

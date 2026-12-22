@@ -113,7 +113,6 @@ required_boost_libraries = [
     "boost_log",
     "boost_log_setup",
     "boost_python%s" % boost_python_suffix,
-    "boost_regex",
     "boost_serialization",
     "boost_signals",
     "boost_system",
@@ -131,7 +130,7 @@ if system() == "Windows":
 if system() == "Darwin":
     generators.append(Generator("packaging/Info.plist.in", "packaging/Info.plist"))
 
-version = "0.5.1.2"
+version = "0.5.1.3"
 branch = ""
 build_no = INVALID_BUILD_NO
 version_file_name = version

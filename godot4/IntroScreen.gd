@@ -55,6 +55,12 @@ func _on_freeorion_parsing_completed():
 		$Menu/VBoxContainer/MenuButtons/MarginContainer/VBoxContainer/MultiPlayer.disabled = false
 
 
+func _on_credits_pressed() -> void:
+	var credits_wnd := preload("res://CreditsWnd.tscn").instantiate()
+	credits_wnd.menu_left = $Menu.get_global_rect().position.x
+	add_child(credits_wnd)
+
+
 func _on_exit_game_pressed() -> void:
 	get_tree().quit()
 
@@ -68,16 +74,20 @@ func _on_freeorion_start_game(_is_new_game: bool) -> void:
 	get_tree().change_scene_to_file("res://MapWnd.tscn")
 
 
+func _multi_player_bn() -> Button:
+	return $Menu/VBoxContainer/MenuButtons/MarginContainer/VBoxContainer/MultiPlayer
+
+
 func _on_multi_player_pressed() -> void:
-	$Menu/VBoxContainer/MenuButtons/MarginContainer/VBoxContainer/MultiPlayer.disabled = true
-	$Popup.add_child(preload("res://ServerConnectWnd.tscn").instantiate())
-	$Popup.visible = true
-
-
-func _on_credits_pressed() -> void:
-	var credits_wnd := preload("res://CreditsWnd.tscn").instantiate()
-	credits_wnd.menu_left = $Menu.get_global_rect().position.x
-	add_child(credits_wnd)
+	_multi_player_bn().disabled = true
+	# GG creates the server-connect window on demand as a modal CUIWnd
+	# (Wnd::Create<ServerConnectWnd>() + Run()). The self-contained scene brings
+	# its own full-rect ModalHost blocker and highlighted frame, so opening it is
+	# just an instantiate + add; it destroys itself when OK or Cancel is pressed.
+	var scw = preload("res://ServerConnectWnd.tscn").instantiate()
+	scw.ok_pressed.connect(_on_server_connect_closed)
+	scw.cancel_pressed.connect(_on_server_connect_closed)
+	add_child(scw)
 
 
 func _on_website_pressed() -> void:
@@ -88,3 +98,10 @@ func _on_website_pressed() -> void:
 
 func _on_about_pressed() -> void:
 	pass
+
+
+func _on_server_connect_closed() -> void:
+	# The window has already destroyed itself; re-enable the menu button and
+	# return the focus so the main-menu frame lights up again.
+	_multi_player_bn().disabled = false
+	_multi_player_bn().grab_focus()

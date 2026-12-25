@@ -20,7 +20,7 @@ script = ExtResource("1_ingamenu")
 
 [node name="ModalHost" parent="." instance=ExtResource("7_modalhost")]
 visible = true
-anchors_preset = 0
+layout_mode = 1
 
 [node name="Menu" type="PanelContainer" parent="ModalHost"]
 layout_mode = 1
@@ -102,4 +102,4 @@ offset_bottom = 180.0
 text = "DONE"
 
 [node name="SaveFileDialog" parent="." instance=ExtResource("6_savedlg")]
-anchors_preset = 0
+layout_mode = 1

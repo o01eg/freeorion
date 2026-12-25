@@ -25,7 +25,7 @@ script = ExtResource("1_feyjp")
 
 [node name="ModalHost" parent="." instance=ExtResource("6_modalhost")]
 visible = true
-anchors_preset = 0
+layout_mode = 1
 
 [node name="Popup" type="PanelContainer" parent="ModalHost"]
 layout_mode = 1

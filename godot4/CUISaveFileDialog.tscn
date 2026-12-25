@@ -22,7 +22,7 @@ script = ExtResource("1_savedlg")
 
 [node name="ModalHost" parent="." instance=ExtResource("8_modalhost")]
 visible = true
-anchors_preset = 0
+layout_mode = 1
 
 [node name="Panel" type="PanelContainer" parent="ModalHost"]
 layout_mode = 0

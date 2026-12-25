@@ -1,19 +1,20 @@
 [gd_scene load_steps=13 format=3 uid="uid://cmev1o4xqk6yo"]
 
+[ext_resource type="Script" uid="uid://bbugbipdgat1a" path="res://ServerConnectWnd.gd" id="1_feyjp"]
 [ext_resource type="StyleBox" uid="uid://mo35a1kan85v" path="res://assets/resources/WndInner.tres" id="1_pmgsy"]
 [ext_resource type="StyleBox" uid="uid://dax41f3qka5ho" path="res://assets/resources/EditDisabled.tres" id="2_p1mh8"]
 [ext_resource type="StyleBox" uid="uid://cosc8rw8j2h0n" path="res://assets/resources/EditFocus.tres" id="2_qj1oa"]
 [ext_resource type="StyleBox" uid="uid://b4jh7tjgkkiip" path="res://assets/resources/EditNormal.tres" id="2_van7o"]
-[ext_resource type="Script" uid="uid://bbugbipdgat1a" path="res://ServerConnectWnd.gd" id="1_feyjp"]
+[ext_resource type="StyleBox" uid="uid://bc0mda4jt0w3s" path="res://assets/resources/WndOuter.tres" id="3_wndouter"]
+[ext_resource type="Script" uid="uid://ccpmt78nfnf51" path="res://CUIWndPanelContainer.gd" id="4_wndframe"]
 [ext_resource type="PackedScene" uid="uid://def30geg53eqr" path="res://CUIRadioStateButton.tscn" id="5_bw724"]
+[ext_resource type="PackedScene" uid="uid://cuidmodalhost" path="res://CUIWndModalHost.tscn" id="6_modalhost"]
 [ext_resource type="StyleBox" uid="uid://egb7q2d2c2ul" path="res://assets/resources/ListDisabled.tres" id="7_list_disabled"]
 [ext_resource type="PackedScene" uid="uid://bx4bc46ask5n6" path="res://CUIButton.tscn" id="8_cuibtn"]
 [ext_resource type="PackedScene" uid="uid://8t752v3txjos" path="res://CUIDropDownList.tscn" id="13_dropdown_scene"]
-[ext_resource type="StyleBox" uid="uid://bc0mda4jt0w3s" path="res://assets/resources/WndOuter.tres" id="3_wndouter"]
-[ext_resource type="Script" uid="uid://ccpmt78nfnf51" path="res://CUIWndPanelContainer.gd" id="4_wndframe"]
-[ext_resource type="PackedScene" uid="uid://cuidmodalhost" path="res://CUIWndModalHost.tscn" id="6_modalhost"]
 
 [node name="ServerConnectWnd" type="Control"]
+layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -24,6 +25,7 @@ script = ExtResource("1_feyjp")
 
 [node name="ModalHost" parent="." instance=ExtResource("6_modalhost")]
 visible = true
+anchors_preset = 0
 
 [node name="Popup" type="PanelContainer" parent="ModalHost"]
 layout_mode = 1
@@ -38,9 +40,9 @@ theme_override_styles/panel = ExtResource("3_wndouter")
 script = ExtResource("4_wndframe")
 
 [node name="Content" type="VBoxContainer" parent="ModalHost/Popup"]
-layout_mode = 2
 auto_translate_mode = 1
 custom_minimum_size = Vector2(387, 521)
+layout_mode = 2
 
 [node name="Label" type="Label" parent="ModalHost/Popup/Content"]
 layout_mode = 2

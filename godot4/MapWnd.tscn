@@ -90,7 +90,6 @@ grow_horizontal = 0
 theme_override_constants/separation = 5
 
 [node name="BtnMessages" parent="ToolBar/IconButtons" instance=ExtResource("4_s3soe")]
-custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 tooltip_text = "MAP_BTN_MESSAGES"
 texture_normal = ExtResource("5_7e688")
@@ -99,7 +98,6 @@ texture_hover = ExtResource("7_sih8q")
 texture_disabled = ExtResource("5_7e688")
 
 [node name="BtnSitRep" parent="ToolBar/IconButtons" instance=ExtResource("4_s3soe")]
-custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 tooltip_text = "MAP_BTN_SITREP"
 texture_normal = ExtResource("5_g1uhw")
@@ -108,7 +106,6 @@ texture_hover = ExtResource("7_tb234")
 texture_disabled = ExtResource("5_g1uhw")
 
 [node name="BtnEmpires" parent="ToolBar/IconButtons" instance=ExtResource("4_s3soe")]
-custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 tooltip_text = "MAP_BTN_EMPIRES"
 texture_normal = ExtResource("5_8s5nh")
@@ -117,7 +114,6 @@ texture_hover = ExtResource("7_u3mqi")
 texture_disabled = ExtResource("5_8s5nh")
 
 [node name="BtnObjects" parent="ToolBar/IconButtons" instance=ExtResource("4_s3soe")]
-custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 tooltip_text = "MAP_BTN_OBJECTS"
 texture_normal = ExtResource("5_xdva4")
@@ -126,7 +122,6 @@ texture_hover = ExtResource("7_nh85j")
 texture_disabled = ExtResource("5_xdva4")
 
 [node name="BtnResearch" parent="ToolBar/IconButtons" instance=ExtResource("4_s3soe")]
-custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 tooltip_text = "MAP_BTN_RESEARCH"
 texture_normal = ExtResource("5_6l71q")
@@ -135,7 +130,6 @@ texture_hover = ExtResource("7_oc0m1")
 texture_disabled = ExtResource("5_6l71q")
 
 [node name="BtnProduction" parent="ToolBar/IconButtons" instance=ExtResource("4_s3soe")]
-custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 tooltip_text = "MAP_BTN_PRODUCTION"
 texture_normal = ExtResource("5_piawf")
@@ -144,7 +138,6 @@ texture_hover = ExtResource("7_2im5e")
 texture_disabled = ExtResource("5_piawf")
 
 [node name="BtnDesign" parent="ToolBar/IconButtons" instance=ExtResource("4_s3soe")]
-custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 tooltip_text = "MAP_BTN_DESIGN"
 texture_normal = ExtResource("5_etkfj")
@@ -153,7 +146,6 @@ texture_hover = ExtResource("7_8kmjw")
 texture_disabled = ExtResource("5_etkfj")
 
 [node name="BtnGovernment" parent="ToolBar/IconButtons" instance=ExtResource("4_s3soe")]
-custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 tooltip_text = "MAP_BTN_GOVERNMENT"
 texture_normal = ExtResource("5_6g3um")
@@ -162,7 +154,6 @@ texture_hover = ExtResource("7_1l7ij")
 texture_disabled = ExtResource("5_6g3um")
 
 [node name="BtnGraphs" parent="ToolBar/IconButtons" instance=ExtResource("4_s3soe")]
-custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 tooltip_text = "MAP_BTN_GRAPH"
 texture_normal = ExtResource("5_b2tsi")
@@ -171,7 +162,6 @@ texture_hover = ExtResource("7_x5iiy")
 texture_disabled = ExtResource("5_b2tsi")
 
 [node name="BtnPedia" parent="ToolBar/IconButtons" instance=ExtResource("4_s3soe")]
-custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 tooltip_text = "MAP_BTN_PEDIA"
 texture_normal = ExtResource("8_gldgl")
@@ -180,7 +170,6 @@ texture_hover = ExtResource("10_5b4fk")
 texture_disabled = ExtResource("8_gldgl")
 
 [node name="BtnMenu" parent="ToolBar/IconButtons" instance=ExtResource("4_s3soe")]
-custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 tooltip_text = "MAP_BTN_MENU"
 texture_normal = ExtResource("5_lbyv2")
@@ -189,14 +178,14 @@ texture_hover = ExtResource("7_6bhq7")
 texture_disabled = ExtResource("5_lbyv2")
 
 [connection signal="pressed" from="ToolBar/BtnTurn" to="." method="_on_btn_turn_pressed"]
-[connection signal="pressed" from="ToolBar/IconButtons/BtnMenu" to="." method="_on_btn_menu_pressed"]
-[connection signal="pressed" from="ToolBar/IconButtons/BtnPedia" to="." method="_on_btn_pedia_pressed"]
-[connection signal="pressed" from="ToolBar/IconButtons/BtnGraphs" to="." method="_on_btn_graphs_pressed"]
-[connection signal="pressed" from="ToolBar/IconButtons/BtnGovernment" to="." method="_on_btn_government_pressed"]
-[connection signal="pressed" from="ToolBar/IconButtons/BtnDesign" to="." method="_on_btn_design_pressed"]
-[connection signal="pressed" from="ToolBar/IconButtons/BtnProduction" to="." method="_on_btn_production_pressed"]
-[connection signal="pressed" from="ToolBar/IconButtons/BtnResearch" to="." method="_on_btn_research_pressed"]
-[connection signal="pressed" from="ToolBar/IconButtons/BtnObjects" to="." method="_on_btn_objects_pressed"]
-[connection signal="pressed" from="ToolBar/IconButtons/BtnEmpires" to="." method="_on_btn_empires_pressed"]
-[connection signal="pressed" from="ToolBar/IconButtons/BtnSitRep" to="." method="_on_btn_sitrep_pressed"]
 [connection signal="pressed" from="ToolBar/IconButtons/BtnMessages" to="." method="_on_btn_messages_pressed"]
+[connection signal="pressed" from="ToolBar/IconButtons/BtnSitRep" to="." method="_on_btn_sitrep_pressed"]
+[connection signal="pressed" from="ToolBar/IconButtons/BtnEmpires" to="." method="_on_btn_empires_pressed"]
+[connection signal="pressed" from="ToolBar/IconButtons/BtnObjects" to="." method="_on_btn_objects_pressed"]
+[connection signal="pressed" from="ToolBar/IconButtons/BtnResearch" to="." method="_on_btn_research_pressed"]
+[connection signal="pressed" from="ToolBar/IconButtons/BtnProduction" to="." method="_on_btn_production_pressed"]
+[connection signal="pressed" from="ToolBar/IconButtons/BtnDesign" to="." method="_on_btn_design_pressed"]
+[connection signal="pressed" from="ToolBar/IconButtons/BtnGovernment" to="." method="_on_btn_government_pressed"]
+[connection signal="pressed" from="ToolBar/IconButtons/BtnGraphs" to="." method="_on_btn_graphs_pressed"]
+[connection signal="pressed" from="ToolBar/IconButtons/BtnPedia" to="." method="_on_btn_pedia_pressed"]
+[connection signal="pressed" from="ToolBar/IconButtons/BtnMenu" to="." method="_on_btn_menu_pressed"]

@@ -39,16 +39,15 @@ The current branch is `godot4-next-ui`, rebased directly onto
 |---|---|
 | `IntroScreen.tscn`, `IntroScreen.gd` | Main menu: splash/logo, parser and network threads, menu buttons, safe-area handling |
 | `CreditsWnd.tscn`, `CreditsWnd.gd` | Scrolling credits shown from the C++ BBCode |
-| `ServerConnectWnd.tscn`, `ServerConnectWnd.gd` | GG-style "Connect to Server" modal window, self-contained behind a full-rect `ModalHost` blocker with the centered `Popup` frame window inside it (the root `Control` ignores the mouse): radio group, enable/disable rules, OK/Cancel; it emits `ok_pressed` / `cancel_pressed` and then destroys itself |
+| `ServerConnectWnd.tscn`, `ServerConnectWnd.gd` | GG-style "Connect to Server" modal window, self-contained: the root `Control` is itself the full-rect `mouse_filter = STOP` blocker and holds the centered `Popup` frame window: radio group, enable/disable rules, OK/Cancel; it emits `ok_pressed` / `cancel_pressed` and then destroys itself |
 | `MapWnd.tscn`, `MapWnd.gd` | Map window skeleton with the top toolbar (Turn plus the Messages, SitRep, Empires, Objects, Research, Production, Design, Government, Graphs, Pedia and menu icon buttons) and the in-game menu |
 | `CUIButton.tscn`, `CUIButton.gd` | GG-style button scene: normal/hover/pressed/disabled styles, click and rollover sounds, `set_click_sound()` |
 | `CUIIconButton.tscn`, `CUIIconButton.gd` | Icon-only `TextureButton` used by the toolbar: the icon textures are assigned per instance, `set_active()` swaps normal and hover while a window is open, plus the GG rollover/click sounds |
 | `InGameMenu.tscn`, `InGameMenu.gd` | Modal in-game menu (Save, Load/Concede, Exit to Menu, Options, Done) shown over the map |
-| `CUISaveFileDialog.tscn`, `CUISaveFileDialog.gd` | GG-style 600x400 modal save-file window, self-contained behind a full-rect `ModalHost` blocker with the centered `Panel` window inside it (the root `Control` ignores the mouse): path edit, preview list, filename edit, Delete/OK/Cancel; labels come from the FreeOrion stringtable with Godot auto-translation disabled, and it emits `save_requested(path)` without calling C++ |
+| `CUISaveFileDialog.tscn`, `CUISaveFileDialog.gd` | GG-style 600x400 modal save-file window, self-contained: the root `Control` is itself the full-rect `mouse_filter = STOP` blocker, hidden until `open()`, and holds the centered `Panel` frame window: path edit, preview list, filename edit, Delete/OK/Cancel; labels come from the FreeOrion stringtable with Godot auto-translation disabled, and it emits `save_requested(path)` without calling C++ |
 | `CUIRadioStateButton.tscn`, `CUIRadioStateButton.gd` | GG-style radio scene with click/rollover sounds; the `Button` subclass draws the circles + left-aligned caption |
 | `CUIDropDownList.tscn`, `CUIDropDownList.gd` | GG-style drop-down list scene owning its state styles; the `OptionButton` subclass draws the bordered yellow arrow instead of the stock icon, styles the popup and removes its check marks |
 | `CUIWndPanelContainer.gd` | Attached to the `WndOuter` panels; swaps the frame to `WndOuterFocus.tres` while the window or one of its children has focus and dims it again while a drop-down list is open |
-| `CUIWndModalHost.tscn` | Reusable modal blocker: a full-rect `mouse_filter = STOP` `Control`. A hidden parent hides its children for drawing and input, so a small centered window placed inside it blocks everything behind while it is shown, and one `visible` toggle shows/hides the whole modal. Each window instances it under a `Control` parent with `layout_mode = 1` on the instance node so its full-rect anchors stay authoritative — a conflicting `anchors_preset` recorded on the instance (the editor can write one when re-saving) is re-applied at load and would collapse the host to the top-left corner |
 | `assets/resources/EditNormal.tres`, `EditDisabled.tres` | Style boxes for `LineEdit` controls (GG `Edit`) |
 | `assets/resources/EditFocus.tres` | `LineEdit` style while focused — GG lightens the edit border to 248 on focus (`CUIEdit::Render` uses `LightenClr`) |
 | `assets/resources/ListNormal.tres`, `ListDisabled.tres` | Style boxes for the server list (GG `ListBox`) |
@@ -68,7 +67,12 @@ label white when disabled, as GG's `TextControl` does), the
 `CUIRadioStateButton.tscn` scene (which adds the same sounds to radio buttons),
 the `CUIDropDownList.tscn` scene and the `CUISaveFileDialog.tscn` scene. Reusable
 component scenes own their static styles; parent scenes only set styles on raw
-built-in nodes or on nodes whose style their own script swaps at runtime.
+built-in nodes or on nodes whose style their own script swaps at runtime. When
+instantiating a shared full-rect scene such as the `CUISaveFileDialog` nested in
+`InGameMenu.tscn`, keep `layout_mode = 1` on the instance node and no
+`anchors_preset` override: the editor can record a conflicting `anchors_preset`
+when re-saving and it is re-applied at load, which would collapse the instance
+to the top-left corner.
 
 ## Main menu
 
@@ -84,9 +88,10 @@ built-in nodes or on nodes whose style their own script swaps at runtime.
   corners](#android-safe-area-and-rounded-corners).
 * *Multi Player* instantiates `ServerConnectWnd` and adds it as a child, like
   GG's on-demand `Wnd::Create<ServerConnectWnd>()` + `Run()`. The window is
-  self-contained (its own full-rect `ModalHost` blocker and highlighted frame) and
-  destroys itself when cancelled or closed; the menu button is disabled while it
-  is open and re-enables — and regains the focus — in the close handler.
+  self-contained (its root is itself the full-rect blocker and carries the
+  highlighted frame) and destroys itself when cancelled or closed; the menu
+  button is disabled while it is open and re-enables — and regains the focus —
+  in the close handler.
 * *Credits* adds `CreditsWnd` as a child. *Quick Start* and *Exit* call
   `new_single_player_game()` and `get_tree().quit()`.
 * When the game starts, `get_tree().change_scene_to_file("res://MapWnd.tscn")`
@@ -112,12 +117,12 @@ built-in nodes or on nodes whose style their own script swaps at runtime.
 
 ## Connect to Server window
 
-The window is self-contained: the `ServerConnectWnd.tscn` root `Control` ignores
-the mouse and holds a full-rect `ModalHost` (`CUIWndModalHost.tscn`) blocker, whose
-child is the centered `Popup` `PanelContainer` frame (`WndOuter` +
-`CUIWndPanelContainer.gd`). Inside, the window is built with containers only (no
-absolute positioning): the frame's child is the `Content` `VBoxContainer` with the
-title label plus an inner `PanelContainer` using the `WndInnerTight` style.
+The window is self-contained: the `ServerConnectWnd.tscn` root `Control` is
+itself the full-rect blocker (`mouse_filter = STOP`) and holds the centered
+`Popup` `PanelContainer` frame (`WndOuter` + `CUIWndPanelContainer.gd`). Inside,
+the window is built with containers only (no absolute positioning): the frame's
+child is the `Content` `VBoxContainer` with the title label plus an inner
+`PanelContainer` using the `WndInnerTight` style.
 
 Approximate mapping to the GG layout (`UI/ServerConnectWnd.cpp`, window 400x535):
 
@@ -659,10 +664,9 @@ when it is shown, so translating a key twice makes `TranslationServer` look up
 `InGameMenu.tscn` / `InGameMenu.gd` is instantiated as a child of `MapWnd`, so
 no scene change happens and the network thread keeps running:
 
-* A full-rect `ModalHost` (`CUIWndModalHost.tscn`) instance with
-  `mouse_filter = STOP` is the backdrop, so clicks do not reach the map or the
-  toolbar; the root `Control` ignores the mouse and the `Menu` panel is a child
-  of the host, the same arrangement as the self-contained `ServerConnectWnd` and
+* The root `Control` is itself the full-rect `mouse_filter = STOP` backdrop, so
+  clicks do not reach the map or the toolbar, and the `Menu` panel is a direct
+  child of it, the same arrangement as the self-contained `ServerConnectWnd` and
   `CUISaveFileDialog` windows. The scene tree is not paused.
 * The `Menu` `PanelContainer` uses `WndOuter` + `CUIWndPanelContainer.gd` and is
   centered with anchors, 200x270 px. `UI/InGameMenu.cpp` sizes the window as
@@ -817,11 +821,10 @@ screenshots) and with a headless run of `MapWnd.tscn`:
   *Research*, *Production*, *Ship Design*, *Government Policies*, *Graphs*,
   *Pedia* and *Menu* through the GG stringtable, and the log has no
   `Missing string` entries.
-* The menu panel is 200x270, its buttons are 160x25 in 40 px cells, the
-  `ModalHost` backdrop has `mouse_filter = STOP` while the root ignores the
-  mouse, the modal frame uses the 128 border, only *Done* is
-  enabled, and *Done* / `Escape` / `Enter` close the menu and restore the toolbar
-  icon.
+* The menu panel is 200x270, its buttons are 160x25 in 40 px cells, the window
+  root is the full-rect `mouse_filter = STOP` backdrop, the modal frame uses the
+  128 border, only *Done* is enabled, and *Done* / `Escape` / `Enter` close the
+  menu and restore the toolbar icon.
 * `set_active(true)` on `BtnMessages` changes the pixels drawn in its cell and
   `set_active(false)` restores them exactly, so the highlight swap works for the
   newly added icons as well.
@@ -1022,7 +1025,7 @@ func _process(_delta: float) -> void:
 
 
 func _keep_popup_above_keyboard() -> void:
-	var popup: Control = $ModalHost/Popup
+	var popup: Control = $Popup
 	var keyboard_height := _virtual_keyboard_height()
 	popup.position.y = _popup_target_y(popup, keyboard_height)
 

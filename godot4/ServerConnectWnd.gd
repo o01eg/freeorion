@@ -37,8 +37,8 @@ func _ready() -> void:
 	_enable_disable_controls()
 	# GG::ServerConnectWnd::ModalInit() gives the modal window its highlighted
 	# outer border and moves the focus to the player name edit.  The full-rect
-	# ModalHost already blocks the window behind; set_modal() lights the frame.
-	$ModalHost/Popup.set_modal(true)
+	# root already blocks the window behind; set_modal() lights the frame.
+	$Popup.set_modal(true)
 	_name_edit().grab_focus()
 
 
@@ -64,7 +64,7 @@ func _process(_delta: float) -> void:
 # its lower half while the player name or address edit has focus; keep the
 # focused field (and, for the lower fields, the whole window) above the keyboard.
 func _keep_popup_above_keyboard() -> void:
-	var popup: Control = $ModalHost/Popup
+	var popup: Control = $Popup
 	var keyboard_height := _virtual_keyboard_height()
 	popup.position.y = _popup_target_y(popup, keyboard_height)
 
@@ -100,47 +100,47 @@ func _popup_target_y(popup: Control, keyboard_height: float) -> float:
 
 
 func _host_bn() -> Button:
-	return $ModalHost/Popup/Content/Inner/VBoxContainer/GridContainer/HostRadioStateButton
+	return $Popup/Content/Inner/VBoxContainer/GridContainer/HostRadioStateButton
 
 
 func _join_bn() -> Button:
-	return $ModalHost/Popup/Content/Inner/VBoxContainer/GridContainer/JoinRadioStateButton
+	return $Popup/Content/Inner/VBoxContainer/GridContainer/JoinRadioStateButton
 
 
 func _client_type() -> CUIDropDownList:
-	return $ModalHost/Popup/Content/Inner/VBoxContainer/GridContainer/ClientTypeList
+	return $Popup/Content/Inner/VBoxContainer/GridContainer/ClientTypeList
 
 
 func _lan_label() -> Label:
-	return $ModalHost/Popup/Content/Inner/VBoxContainer/LanLabel
+	return $Popup/Content/Inner/VBoxContainer/LanLabel
 
 
 func _server_list() -> PanelContainer:
-	return $ModalHost/Popup/Content/Inner/VBoxContainer/ServerList
+	return $Popup/Content/Inner/VBoxContainer/ServerList
 
 
 func _refresh_bn() -> Button:
-	return $ModalHost/Popup/Content/Inner/VBoxContainer/RefreshRow/Refresh
+	return $Popup/Content/Inner/VBoxContainer/RefreshRow/Refresh
 
 
 func _internet_label() -> Label:
-	return $ModalHost/Popup/Content/Inner/VBoxContainer/InternetLabel
+	return $Popup/Content/Inner/VBoxContainer/InternetLabel
 
 
 func _ip_edit() -> LineEdit:
-	return $ModalHost/Popup/Content/Inner/VBoxContainer/IPEdit
+	return $Popup/Content/Inner/VBoxContainer/IPEdit
 
 
 func _name_edit() -> LineEdit:
-	return $ModalHost/Popup/Content/Inner/VBoxContainer/PlayerNameHBoxContainer/PlayerNameEdit
+	return $Popup/Content/Inner/VBoxContainer/PlayerNameHBoxContainer/PlayerNameEdit
 
 
 func _ok_bn() -> Button:
-	return $ModalHost/Popup/Content/Inner/VBoxContainer/OkCancelRow/Ok
+	return $Popup/Content/Inner/VBoxContainer/OkCancelRow/Ok
 
 
 func _cancel_bn() -> Button:
-	return $ModalHost/Popup/Content/Inner/VBoxContainer/OkCancelRow/Cancel
+	return $Popup/Content/Inner/VBoxContainer/OkCancelRow/Cancel
 
 
 func _set_radio_states(host: bool) -> void:

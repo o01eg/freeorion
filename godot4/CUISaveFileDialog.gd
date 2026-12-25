@@ -16,16 +16,16 @@ const MP_SAVE_EXTENSION := ".mps"
 var _item_paths := {}
 var _selected_path := ""
 
-@onready var _panel: PanelContainer = $ModalHost/Panel
-@onready var _title: Label = $ModalHost/Panel/Content/Title
-@onready var _directory_label: Label = $ModalHost/Panel/Content/DirectoryLabel
-@onready var _directory: LineEdit = $ModalHost/Panel/Content/Directory
-@onready var _file_list: Tree = $ModalHost/Panel/Content/FileList
-@onready var _file_label: Label = $ModalHost/Panel/Content/FileLabel
-@onready var _delete: Button = $ModalHost/Panel/Content/Delete
-@onready var _name: LineEdit = $ModalHost/Panel/Content/Name
-@onready var _ok: Button = $ModalHost/Panel/Content/OK
-@onready var _cancel_button: Button = $ModalHost/Panel/Content/Cancel
+@onready var _panel: PanelContainer = $Panel
+@onready var _title: Label = $Panel/Content/Title
+@onready var _directory_label: Label = $Panel/Content/DirectoryLabel
+@onready var _directory: LineEdit = $Panel/Content/Directory
+@onready var _file_list: Tree = $Panel/Content/FileList
+@onready var _file_label: Label = $Panel/Content/FileLabel
+@onready var _delete: Button = $Panel/Content/Delete
+@onready var _name: LineEdit = $Panel/Content/Name
+@onready var _ok: Button = $Panel/Content/OK
+@onready var _cancel_button: Button = $Panel/Content/Cancel
 
 
 func _ready() -> void:

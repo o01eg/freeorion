@@ -17,9 +17,9 @@ signal menu_closed
 func _ready() -> void:
 	# GG::MODAL windows are the top window while they run, so the outer frame
 	# keeps the highlighted border even with no focused control inside.
-	$ModalHost/Menu.set_modal(true)
+	$Menu.set_modal(true)
 
-	$ModalHost/Menu/Content/Title.text = tr("GAME_MENU_WINDOW_TITLE")
+	$Menu/Content/Title.text = tr("GAME_MENU_WINDOW_TITLE")
 
 	var save := _button("Save")
 	var load_or_concede := _button("LoadOrConcede")
@@ -47,7 +47,7 @@ func _ready() -> void:
 
 
 func _button(name: String) -> Button:
-	return ($ModalHost/Menu/Content/Inner/Buttons).get_node(name)
+	return ($Menu/Content/Inner/Buttons).get_node(name)
 
 
 func _unhandled_input(event: InputEvent) -> void:

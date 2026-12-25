@@ -81,9 +81,10 @@ func _multi_player_bn() -> Button:
 func _on_multi_player_pressed() -> void:
 	_multi_player_bn().disabled = true
 	# GG creates the server-connect window on demand as a modal CUIWnd
-	# (Wnd::Create<ServerConnectWnd>() + Run()). The self-contained scene brings
-	# its own full-rect ModalHost blocker and highlighted frame, so opening it is
-	# just an instantiate + add; it destroys itself when OK or Cancel is pressed.
+	# (Wnd::Create<ServerConnectWnd>() + Run()). The self-contained scene's root
+	# is itself the full-rect blocker and carries the highlighted frame, so
+	# opening it is just an instantiate + add; it destroys itself when OK or
+	# Cancel is pressed.
 	var scw = preload("res://ServerConnectWnd.tscn").instantiate()
 	scw.ok_pressed.connect(_on_server_connect_closed)
 	scw.cancel_pressed.connect(_on_server_connect_closed)

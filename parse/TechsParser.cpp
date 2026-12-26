@@ -6,6 +6,7 @@
 #include "SourcePythonParser.h"
 
 #include "../universe/Tech.h"
+#include "../util/ContentMap.h"
 #include "../util/Directories.h"
 
 #include <boost/python/class.hpp>
@@ -23,12 +24,88 @@ extern "C" BOOST_SYMBOL_EXPORT PyObject* PyInit__techs_categories();
 namespace {
     std::map<std::string, std::unique_ptr<TechCategory>, std::less<>>* g_categories = nullptr;
 
+    auto make_tech(const boost::python::dict& kw) {
+        auto name = boost::python::extract<std::string>(kw["name"])();
+
+        auto description = boost::python::extract<std::string>(kw["description"])();
+        auto short_description = boost::python::extract<std::string>(kw["short_description"])();
+        auto category = boost::python::extract<std::string>(kw["category"])();
+
+        auto researchcost = pyobject_to_vref_or_cast<double, int>(kw["researchcost"]);
+
+        auto researchturns = pyobject_to_vref_or_cast<int, double>(kw["researchturns"]);
+
+        bool researchable = true;
+        if (kw.has_key("researchable"))
+            researchable = boost::python::extract<bool>(kw["researchable"])();
+
+        std::set<std::string> tags;
+        auto tags_args = boost::python::extract<boost::python::list>(kw["tags"])();
+        boost::python::stl_input_iterator<std::string> tags_begin(tags_args), tags_end;
+        for (auto it = tags_begin; it != tags_end; ++it)
+            tags.insert(*it);
+
+        std::vector<std::shared_ptr<Effect::EffectsGroup>> effectsgroups;
+        if (kw.has_key("effectsgroups")) {
+            boost::python::stl_input_iterator<effect_group_wrapper> effectsgroups_begin(kw["effectsgroups"]), effectsgroups_end;
+            for (auto it = effectsgroups_begin; it != effectsgroups_end; ++it) {
+                const auto& effects_group = *it->effects_group;
+                effectsgroups.push_back(std::make_shared<Effect::EffectsGroup>(
+                    ValueRef::CloneUnique(effects_group.Scope()),
+                    ValueRef::CloneUnique(effects_group.Activation()),
+                    ValueRef::CloneUnique(effects_group.Effects()),
+                    effects_group.AccountingLabel(),
+                    effects_group.StackingGroup(),
+                    effects_group.Priority(),
+                    effects_group.GetDescription(),
+                    effects_group.TopLevelContent()
+                ));
+            }
+        }
+
+        std::set<std::string> prerequisites;
+        if (kw.has_key("prerequisites")) {
+            prerequisites.insert(boost::python::stl_input_iterator<std::string>(kw["prerequisites"]),
+                boost::python::stl_input_iterator<std::string>());
+        }
+        if (std::count(prerequisites.begin(), prerequisites.end(), name)) {
+            std::string error_str = "Tech " + name + " depends on itself!";
+            ErrorLogger() << error_str;
+            throw std::runtime_error(error_str);
+        }
+
+        std::vector<UnlockableItem> unlock;
+        if (kw.has_key("unlock")) {
+            auto unlock_args = boost::python::extract<boost::python::list>(kw["unlock"]);
+            if (unlock_args.check()) {
+                boost::python::stl_input_iterator<unlockable_item_wrapper> unlock_begin(unlock_args()), unlock_end;
+                for (auto it = unlock_begin; it != unlock_end; ++it)
+                    unlock.push_back(it->item);
+            } else {
+                unlock.push_back(boost::python::extract<unlockable_item_wrapper>(kw["unlock"])().item);
+            }
+        }
+
+        std::string graphic;
+        if (kw.has_key("graphic"))
+            graphic = boost::python::extract<std::string>(kw["graphic"])();
+
+        return std::make_tuple(std::move(name), std::move(description),
+                               std::move(short_description), std::move(category),
+                               std::move(researchcost), std::move(researchturns),
+                               researchable, std::move(tags), std::move(effectsgroups),
+                               std::move(prerequisites), std::move(unlock),
+                               std::move(graphic));
+    }
+
+    using techs_args_type = decltype(make_tech(std::declval<const boost::python::dict&>()));
+
     struct py_grammar {
         const PythonParser& parser;
         boost::python::object module;
-        TechManager::TechContainer& techs;
+        std::unordered_map<std::string, techs_args_type>& techs;
 
-        py_grammar(const PythonParser& parser_, TechManager::TechContainer& techs_) :
+        py_grammar(const PythonParser& parser_, std::unordered_map<std::string, techs_args_type>& techs_) :
             parser(parser_),
             module(parser_.LoadModule(&PyInit__techs)),
             techs(techs_)
@@ -91,6 +168,8 @@ namespace {
     boost::python::object py_insert_tech_(boost::python::object scope,
                                           const boost::python::dict& kw)
     {
+        auto tech_args = make_tech(kw);
+
         auto name = boost::python::extract<std::string>(kw["name"])();
 
         py_grammar& p = boost::python::extract<py_grammar&>(scope.attr("__grammar"))();
@@ -100,78 +179,9 @@ namespace {
             return boost::python::object();
         }
 
-        auto description = boost::python::extract<std::string>(kw["description"])();
-        auto short_description = boost::python::extract<std::string>(kw["short_description"])();
-        auto category = boost::python::extract<std::string>(kw["category"])();
-
-        auto researchcost = pyobject_to_vref_or_cast<double, int>(kw["researchcost"]);
-
-        auto researchturns = pyobject_to_vref_or_cast<int, double>(kw["researchturns"]);
-
-        bool researchable = true;
-        if (kw.has_key("researchable"))
-            researchable = boost::python::extract<bool>(kw["researchable"])();
-
-        std::set<std::string> tags;
-        auto tags_args = boost::python::extract<boost::python::list>(kw["tags"])();
-        boost::python::stl_input_iterator<std::string> tags_begin(tags_args), tags_end;
-        for (auto it = tags_begin; it != tags_end; ++it)
-            tags.insert(*it);
-
-        std::vector<std::shared_ptr<Effect::EffectsGroup>> effectsgroups;
-        if (kw.has_key("effectsgroups")) {
-            boost::python::stl_input_iterator<effect_group_wrapper> effectsgroups_begin(kw["effectsgroups"]), effectsgroups_end;
-            for (auto it = effectsgroups_begin; it != effectsgroups_end; ++it) {
-                const auto& effects_group = *it->effects_group;
-                effectsgroups.push_back(std::make_shared<Effect::EffectsGroup>(
-                    ValueRef::CloneUnique(effects_group.Scope()),
-                    ValueRef::CloneUnique(effects_group.Activation()),
-                    ValueRef::CloneUnique(effects_group.Effects()),
-                    effects_group.AccountingLabel(),
-                    effects_group.StackingGroup(),
-                    effects_group.Priority(),
-                    effects_group.GetDescription(),
-                    effects_group.TopLevelContent()
-                ));
-            }
-        }
-
-        std::set<std::string> prerequisites;
-        if (kw.has_key("prerequisites")) {
-            prerequisites.insert(boost::python::stl_input_iterator<std::string>(kw["prerequisites"]),
-                boost::python::stl_input_iterator<std::string>());
-        }
-        if (std::count(prerequisites.begin(), prerequisites.end(), name)) {
-            ErrorLogger() << "Tech " << name << " depends on itself!";
-            return boost::python::object();
-        }
-
-        std::vector<UnlockableItem> unlock;
-        if (kw.has_key("unlock")) {
-            auto unlock_args = boost::python::extract<boost::python::list>(kw["unlock"]);
-            if (unlock_args.check()) {
-                boost::python::stl_input_iterator<unlockable_item_wrapper> unlock_begin(unlock_args()), unlock_end;
-                for (auto it = unlock_begin; it != unlock_end; ++it)
-                    unlock.push_back(it->item);
-            } else {
-                unlock.push_back(boost::python::extract<unlockable_item_wrapper>(kw["unlock"])().item);
-            }
-        }
-
-        std::string graphic;
-        if (kw.has_key("graphic"))
-            graphic = boost::python::extract<std::string>(kw["graphic"])();
-
-
-        auto name_copy{name};
         p.techs.emplace(std::piecewise_construct,
-                        std::forward_as_tuple(std::move(name_copy)),
-                        std::forward_as_tuple(std::move(name), std::move(description),
-                                              std::move(short_description), std::move(category),
-                                              std::move(researchcost), std::move(researchturns),
-                                              researchable, std::move(tags), std::move(effectsgroups),
-                                              std::move(prerequisites), std::move(unlock),
-                                              std::move(graphic)));
+                        std::forward_as_tuple(std::move(name)),
+                        std::move(tech_args));
 
         return boost::python::object();
     }
@@ -198,7 +208,7 @@ BOOST_PYTHON_MODULE(_techs_categories) {
 namespace parse {
     template <typename T>
     T techs(const PythonParser& parser, const std::filesystem::path& path, bool& success) {
-        TechManager::TechContainer techs_;
+        std::unordered_map<std::string, techs_args_type> techs_args;
         std::map<std::string, std::unique_ptr<TechCategory>, std::less<>> categories;
 
         g_categories = std::addressof(categories);
@@ -209,7 +219,7 @@ namespace parse {
         bool file_success = py_parse::detail::parse_file(
             parser, path / "Categories.inf.py");
 
-        py_grammar p = py_grammar(parser, techs_);
+        py_grammar p(parser, techs_args);
 
         for (const auto& file : ListDir(path, IsFOCPyScript))
             file_success = py_parse::detail::parse_file(parser, file) && file_success;
@@ -222,7 +232,7 @@ namespace parse {
         std::transform(categories.begin(), categories.end(), std::inserter(cats, cats.end()), extract_cats);
 
         success = file_success;
-        return std::make_tuple(std::move(techs_), std::move(cats));
+        return std::make_tuple(ToContentMap<Tech>(std::move(techs_args)), std::move(cats));
     }
 }
 
